@@ -1,0 +1,44 @@
+services:
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+
+    ports:
+      - "11434:11434" #ollama API
+    volumes:
+      - ollama_data:/root/.ollama
+
+    healthcheck:
+      test: ["CMD","ollama","list"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  api:
+    build: .
+    container_name: ollama-api
+    restart: unless-stopped
+
+    ports:
+      - "8000:8000" #FastAPI Service
+    
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2}
+
+    depends_on:
+      ollama:
+        condition: service_started
+      
+volumes:
+  ollama_data:
+
+
+#We use docker decompose if one app runs multiple contained and we want to establish 
+# a connection/relatonship between them.
+
+#Container 1 (backend): Your FastAPI app (uvicorn).
+#Container 2 (ollama): The local Ollama AI engine (ollama/ollama).
