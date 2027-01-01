@@ -1,4 +1,4 @@
-# PW-mini-project-3
+# PW-mini-project-3.
 
 A containerized Python application (`app.py`) configured for reproducible deployment and automated environment setup using **Docker**, **Docker Compose**, and shell scripting.
 
